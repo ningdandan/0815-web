@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Body as Interface</title>
+  <style>
+    @font-face {
+      font-family: "Offset TM";
+      src: local("Offset TM"), local("OffsetTM");
+      font-weight: 400 700;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --bg: #090909;
+      --panel: #141414;
+      --text: #f5f5f5;
+      --muted: #adadad;
+      --line: #262626;
+      --accent: #8f7dff;
+      --display-font: "Offset TM", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--display-font);
+      scroll-behavior: smooth;
+    }
+
+    body {
+      position: relative;
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::before {
+      background:
+        radial-gradient(120% 90% at 50% -10%, rgba(255, 255, 255, 0.07), transparent 58%),
+        radial-gradient(90% 65% at 85% 100%, rgba(138, 116, 255, 0.06), transparent 62%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(0, 0, 0, 0.12));
+    }
+
+    body::after {
+      background-image:
+        radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px),
+        radial-gradient(circle at 70% 60%, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px);
+      background-size: 3px 3px, 4px 4px;
+      opacity: 0.12;
+      mix-blend-mode: soft-light;
+    }
+
+    .presentation {
+      width: min(1180px, 92vw);
+      margin: 0 auto;
+      padding: 48px 0 72px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .presentation > .hero,
+    .presentation > section {
+      transition: opacity 340ms ease, filter 340ms ease, transform 340ms ease;
+      transform-origin: center top;
+    }
+
+    .presentation > .hero.is-receded,
+    .presentation > section.is-receded {
+      opacity: 0.4;
+      filter: blur(2px) saturate(0.88);
+      transform: scale(0.985) translateY(6px);
+    }
+
+    .presentation > .hero.is-active,
+    .presentation > section.is-active {
+      opacity: 1;
+      filter: blur(0) saturate(1);
+      transform: scale(1) translateY(0);
+    }
+
+    .hero {
+      min-height: 86vh;
+      position: relative;
+      border-bottom: 1px solid var(--line);
+      overflow: hidden;
+      width: 100vw;
+      margin-left: calc(50% - 50vw);
+      margin-right: calc(50% - 50vw);
+      isolation: isolate;
+      display: grid;
+      place-items: center;
+      padding: 40px 24px 52px;
+    }
+
+    .hero-inner {
+      display: grid;
+      justify-items: center;
+      gap: 20px;
+      text-align: center;
+      z-index: 2;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(3.4rem, 10vw, 8.6rem);
+      line-height: 0.95;
+      letter-spacing: -0.04em;
+      text-transform: lowercase;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.1), 0 7px 18px rgba(0, 0, 0, 0.34);
+    }
+
+    .hero-sub {
+      margin: 0;
+      color: #efefef;
+      font-size: clamp(1rem, 2.2vw, 2rem);
+      font-weight: 550;
+      letter-spacing: -0.02em;
+      text-shadow: 0 5px 16px rgba(0, 0, 0, 0.34);
+    }
+
+    .hero-edge {
+      position: absolute;
+      z-index: 1;
+      user-select: none;
+      pointer-events: none;
+      filter: grayscale(1) contrast(1.08);
+    }
+
+    .hero-edge.left {
+      width: clamp(300px, 38vw, 560px);
+      top: clamp(-72px, -8vw, -32px);
+      left: clamp(-170px, -14vw, -70px);
+    }
+
+    .hero-edge.right {
+      width: clamp(340px, 40vw, 640px);
+      right: clamp(-190px, -16vw, -90px);
+      top: 2%;
+      transform: scale(1.18);
+    }
+
+    .hero-edge.left img,
+    .hero-edge.right img {
+      width: 100%;
+      height: auto;
+      display: block;
+      filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.35));
+    }
+
+    @media (max-width: 760px) {
+      .hero-edge.right {
+        right: -220px;
+        top: 10%;
+      }
+
+      .hero-edge.left {
+        left: -200px;
+      }
+    }
+
+    section {
+      padding-top: 54px;
+    }
+
+    section[aria-labelledby="products-title"] {
+      padding-top: 26px;
+      padding-bottom: 12px;
+    }
+
+    .about-section {
+      padding-top: 38px;
+      padding-bottom: 6px;
+    }
+
+    .contact-section {
+      padding-top: 44px;
+      padding-bottom: 6px;
+    }
+
+    .contact-wrap {
+      background: #000;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 4px;
+      padding: 20px 20px 22px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .contact-wrap::after {
+      content: none;
+    }
+
+    .contact-title {
+      margin: 0 0 14px;
+      font-size: clamp(1.2rem, 2.6vw, 1.9rem);
+      letter-spacing: -0.01em;
+      text-transform: lowercase;
+      color: #f0f0f0;
+      position: relative;
+      z-index: 1;
+      text-align: center;
+    }
+
+    .contact-image {
+      margin: 0;
+      position: relative;
+      z-index: 1;
+      display: grid;
+      place-items: center;
+    }
+
+    .contact-image img {
+      width: min(380px, 86%);
+      height: auto;
+      display: block;
+      border-radius: 4px;
+      box-shadow: none;
+      background: transparent;
+      filter: invert(1) grayscale(1) contrast(3.2) brightness(1.28);
+      mix-blend-mode: screen;
+      opacity: 0.95;
+    }
+
+    .about-card {
+      background: linear-gradient(165deg, rgba(28, 28, 28, 0.64) 0%, rgba(20, 20, 20, 0.72) 52%, rgba(14, 14, 14, 0.78) 100%);
+      border: 1px solid rgba(78, 78, 78, 0.35);
+      border-radius: 4px;
+      padding: 18px 20px 20px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 8px 22px rgba(0, 0, 0, 0.2);
+      transition: transform 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
+      position: relative;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: minmax(300px, 420px) minmax(320px, 480px);
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+    }
+
+    .about-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(140% 75% at 50% 0%, rgba(255, 255, 255, 0.045), transparent 60%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(0, 0, 0, 0.12));
+      opacity: 0.7;
+    }
+
+    .about-title {
+      margin: 0 0 10px;
+      font-size: clamp(1.5rem, 3.4vw, 2.3rem);
+      letter-spacing: -0.01em;
+      text-transform: lowercase;
+      color: #f0f0f0;
+      position: relative;
+      z-index: 1;
+    }
+
+    .about-list {
+      margin: 0;
+      padding-left: 1.2rem;
+      display: grid;
+      gap: 6px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .about-list li {
+      color: #cecece;
+      font-size: clamp(1.08rem, 2.1vw, 1.42rem);
+      line-height: 1.25;
+    }
+
+    .about-photo {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      place-items: center;
+    }
+
+    .about-photo img {
+      width: 100%;
+      max-width: 400px;
+      max-height: 500px;
+      height: auto;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.35));
+    }
+
+    .about-copy {
+      position: relative;
+      z-index: 1;
+      text-align: left;
+    }
+
+    h2 {
+      margin: 0 0 20px;
+      font-size: clamp(1.5rem, 3.8vw, 2.35rem);
+      letter-spacing: 0.02em;
+      font-weight: 550;
+      text-transform: lowercase;
+    }
+
+    .wet-market-head {
+      display: grid;
+      grid-template-columns: auto minmax(260px, 420px);
+      align-items: start;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 12px;
+    }
+
+    .wet-market-head h2 {
+      margin: 0;
+    }
+
+    .wet-market-notes {
+      margin: 2px 0 0;
+      padding-left: 1.1rem;
+      display: grid;
+      gap: 5px;
+      justify-self: end;
+    }
+
+    .wet-market-notes li {
+      color: #cfcfcf;
+      font-size: clamp(0.98rem, 1.65vw, 1.25rem);
+      line-height: 1.25;
+      text-align: left;
+    }
+
+    .products {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 8px;
+    }
+
+    .card {
+      background: linear-gradient(165deg, rgba(28, 28, 28, 0.64) 0%, rgba(20, 20, 20, 0.72) 52%, rgba(14, 14, 14, 0.78) 100%);
+      border: 1px solid rgba(78, 78, 78, 0.35);
+      border-radius: 4px;
+      overflow: hidden;
+      padding: 24px 20px 26px;
+      min-height: 470px;
+      transition: transform 240ms ease, border-color 240ms ease, box-shadow 240ms ease;
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 8px 22px rgba(0, 0, 0, 0.2);
+      position: relative;
+    }
+
+    .card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(140% 75% at 50% 0%, rgba(255, 255, 255, 0.045), transparent 60%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(0, 0, 0, 0.12));
+      opacity: 0.7;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: #3f3f3f;
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .card img {
+      width: 72%;
+      height: 250px;
+      object-fit: contain;
+      display: block;
+      margin: 10px auto 26px;
+      background: transparent;
+      filter: grayscale(1) brightness(0.92);
+    }
+
+    .label {
+      margin: 0;
+      padding: 0;
+      color: #f0f0f0;
+      font-size: clamp(1.45rem, 3.3vw, 2.3rem);
+      letter-spacing: -0.01em;
+      line-height: 1;
+      text-align: center;
+      text-transform: lowercase;
+      text-shadow: 0 4px 12px rgba(0, 0, 0, 0.24);
+    }
+
+    .feature img {
+      width: 100%;
+      border-radius: 4px;
+      border: 1px solid var(--line);
+      display: block;
+      margin-bottom: 4px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .thumb-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 2px;
+      width: 100%;
+      max-width: 100%;
+      margin: 0;
+      padding: 0;
+    }
+
+    .thumb {
+      aspect-ratio: 4 / 5;
+      overflow: hidden;
+      border-radius: 4px;
+      border: 0;
+      position: relative;
+      cursor: zoom-in;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 6px 18px rgba(0, 0, 0, 0.22);
+      margin: 0;
+    }
+
+    .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 260ms ease, filter 260ms ease;
+      filter: saturate(0.95) contrast(1.05);
+    }
+
+    .thumb:hover img {
+      transform: scale(1.06);
+      filter: saturate(1.05) contrast(1.12);
+    }
+
+    .viewer {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.84);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+      padding: 24px;
+    }
+
+    .viewer.open {
+      display: flex;
+    }
+
+    .viewer img {
+      max-width: min(96vw, 1100px);
+      max-height: 90vh;
+      border-radius: 4px;
+      border: 1px solid #3a3a3a;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+      background: #000;
+    }
+
+    .close-note {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      color: #d9d9d9;
+      font-size: 0.9rem;
+      letter-spacing: 0.02em;
+      text-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+    }
+
+    .product-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(0, 0, 0, 0.9);
+    }
+
+    .product-modal.open {
+      display: flex;
+    }
+
+    .product-panel {
+      width: min(1160px, 96vw);
+      min-height: min(620px, 88vh);
+      background: linear-gradient(165deg, rgba(40, 40, 40, 0.88), rgba(30, 30, 30, 0.82));
+      border: 1px solid rgba(95, 95, 95, 0.38);
+      border-radius: 4px;
+      display: grid;
+      grid-template-columns: minmax(280px, 420px) minmax(420px, 620px);
+      align-items: center;
+      justify-content: center;
+      align-content: center;
+      gap: 30px;
+      padding: 38px 18px 30px 64px;
+      position: relative;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.5);
+    }
+
+    .product-close {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      border: 0;
+      width: 30px;
+      height: 30px;
+      border-radius: 4px;
+      background: rgba(0, 0, 0, 0.4);
+      color: #e6e6e6;
+      cursor: pointer;
+      font-size: 1rem;
+      line-height: 1;
+    }
+
+    .product-visual {
+      display: grid;
+      place-items: center;
+      min-height: 100%;
+      justify-items: center;
+    }
+
+    .product-visual img {
+      width: 100%;
+      max-width: 420px;
+      max-height: min(74vh, 620px);
+      height: auto;
+      object-fit: contain;
+      display: block;
+      background: transparent;
+    }
+
+    .product-copy {
+      display: grid;
+      align-content: center;
+      gap: 10px;
+      padding: 8px 8px 4px 2px;
+      justify-items: start;
+      text-align: left;
+      justify-self: start;
+      width: 100%;
+    }
+
+    .product-copy h3 {
+      margin: 0;
+      font-size: clamp(1.6rem, 4vw, 2.5rem);
+      line-height: 0.95;
+      text-transform: lowercase;
+      color: #ececec;
+      text-align: left;
+      justify-self: start;
+      width: 100%;
+    }
+
+    .product-copy p {
+      margin: 0;
+      font-size: clamp(1.25rem, 2.5vw, 3.15rem);
+      line-height: 1.12;
+      color: #d2d2d2;
+      letter-spacing: -0.015em;
+      max-width: 32ch;
+      text-wrap: pretty;
+      text-align: left;
+    }
+
+    .product-list {
+      margin: 6px 0 0;
+      padding-left: 1.2rem;
+      display: grid;
+      gap: 8px;
+      max-width: 56ch;
+      width: 100%;
+      text-align: left;
+      justify-self: start;
+    }
+
+    .product-list li {
+      font-size: clamp(1.02rem, 1.65vw, 1.6rem);
+      line-height: 1.28;
+      color: #d9d9d9;
+      letter-spacing: -0.01em;
+    }
+
+    .product-list li::marker {
+      color: #bfbfbf;
+    }
+
+    @media (max-width: 980px) {
+      .products {
+        grid-template-columns: 1fr;
+      }
+
+      .card img {
+        width: 66%;
+        height: 220px;
+      }
+
+      .thumb-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .wet-market-head {
+        grid-template-columns: 1fr;
+      }
+
+      .wet-market-notes {
+        justify-self: start;
+      }
+
+      .product-panel {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      .product-visual img {
+        max-width: 220px;
+        max-height: 280px;
+      }
+
+      .product-list {
+        max-width: none;
+      }
+
+      .about-card {
+        grid-template-columns: 1fr;
+      }
+
+      .about-photo img {
+        max-width: 180px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .presentation > .hero,
+      .presentation > section {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="presentation">
+    <header class="hero">
+      <figure class="hero-edge left" aria-hidden="true">
+        <img src="./mimi.png" alt="" />
+      </figure>
+      <figure class="hero-edge right" aria-hidden="true">
+        <img src="./origin of life.png" alt="" />
+      </figure>
+      <div class="hero-inner">
+        <h1>body as<br />interface</h1>
+        <p class="hero-sub">08-15-2026 ada zhang</p>
+      </div>
+    </header>
+
+    <section class="about-section" aria-label="about me">
+      <article class="about-card">
+        <figure class="about-photo">
+          <img src="./me.png" alt="portrait of ada" />
+        </figure>
+        <div class="about-copy">
+          <h2 class="about-title">about ada</h2>
+          <ul class="about-list">
+            <li>EE/HCI -&gt; product designer</li>
+            <li>LLM for enterprise tasks at CRM</li>
+            <li>Run a brand and make interactive things</li>
+          </ul>
+        </div>
+      </article>
+    </section>
+    
+    <section aria-labelledby="products-title">
+      <div class="products">
+        <article class="card" data-product="mimi">
+          <img src="./mimi.png" alt="mimi product" />
+          <p class="label">mimi</p>
+        </article>
+        <article class="card" data-product="origin-of-life">
+          <img src="./origin of life.png" alt="origin of life product" />
+          <p class="label">origin of life</p>
+        </article>
+        <article class="card" data-product="soft-offering">
+          <img src="./soft offering.png" alt="soft offering product" />
+          <p class="label">soft offering</p>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="wet-market-title">
+      <div class="wet-market-head">
+        <h2 id="wet-market-title">wet market</h2>
+        <ul class="wet-market-notes">
+          <li>fictional meat stand</li>
+          <li>sells sculpted body parts</li>
+        </ul>
+      </div>
+      <div class="feature">
+        <img src="./wet market.jpeg" alt="wet market large scene" />
+      </div>
+      <div class="thumb-grid">
+        <figure class="thumb"><img src="./Frame 82 (2).png" alt="Frame 82" /></figure>
+        <figure class="thumb"><img src="./Frame 83 (2).png" alt="Frame 83" /></figure>
+        <figure class="thumb"><img src="./Frame 84 (2).png" alt="Frame 84" /></figure>
+        <figure class="thumb"><img src="./Frame 85 (2).png" alt="Frame 85" /></figure>
+        <figure class="thumb"><img src="./Frame 86 (2).png" alt="Frame 86" /></figure>
+        <figure class="thumb"><img src="./Frame 87 (2).png" alt="Frame 87" /></figure>
+        <figure class="thumb"><img src="./Frame 88 (2).png" alt="Frame 88" /></figure>
+        <figure class="thumb"><img src="./Frame 89 (2).png" alt="Frame 89" /></figure>
+        <figure class="thumb"><img src="./Frame 91 (2).png" alt="Frame 91" /></figure>
+        <figure class="thumb"><img src="./Frame 92 (2).png" alt="Frame 92" /></figure>
+      </div>
+    </section>
+
+    <section class="contact-section" aria-label="contact me">
+      <article class="contact-wrap">
+        <h2 class="contact-title">contact me</h2>
+        <figure class="contact-image">
+          <img src="/Users/ada/.cursor/projects/Users-ada-Downloads-0815-interface/assets/IMG_2305-54233ee4-a265-49b0-a858-41cccd12cf30.png" alt="instagram contact qr code for adandano520" />
+        </figure>
+      </article>
+    </section>
+  </main>
+
+  <aside class="viewer" id="viewer" aria-live="polite">
+    <span class="close-note">click anywhere or press esc to close</span>
+    <img id="viewer-image" alt="expanded view" />
+  </aside>
+
+  <aside class="product-modal" id="product-modal" aria-live="polite" aria-modal="true" role="dialog">
+    <article class="product-panel">
+      <button class="product-close" id="product-close" aria-label="close product modal">✕</button>
+      <div class="product-visual">
+        <img id="product-modal-image" src="./mimi.png" alt="mimi product" />
+      </div>
+      <div class="product-copy">
+        <h3 id="product-modal-title">mimi</h3>
+        <ul class="product-list" id="product-modal-list"></ul>
+      </div>
+    </article>
+  </aside>
+
+  <script>
+    const viewer = document.getElementById("viewer");
+    const viewerImage = document.getElementById("viewer-image");
+    const zoomables = document.querySelectorAll(".thumb img");
+    const productCards = document.querySelectorAll(".card");
+    const productModal = document.getElementById("product-modal");
+    const productModalImage = document.getElementById("product-modal-image");
+    const productModalTitle = document.getElementById("product-modal-title");
+    const productModalList = document.getElementById("product-modal-list");
+    const productClose = document.getElementById("product-close");
+
+    const productStories = {
+      "mimi": {
+        title: "mimi",
+        image: "./mimi.png",
+        bullets: [
+          "3D scan and print of my nipple.",
+          "Tell me a secret and you can get mimi for $1-5.",
+          "NFC chip on the back; swap secrets with others."
+        ]
+      },
+      "origin-of-life": {
+        title: "origin of life",
+        image: "./origin of life.png",
+        bullets: [
+          "Handmade from mussel shells collected from a San Francisco beach.",
+          "NFC chip with a poem inside; twice a day, when the San Francisco tide reaches its highest point, the poem disappears."
+        ]
+      },
+      "soft-offering": {
+        title: "soft offering",
+        image: "./soft offering.png",
+        bullets: [
+          "Bao-shaped lamp cradled by an octopus.",
+          "Pierced by a professional piercing artist."
+        ]
+      },
+      "about-me": {
+        title: "about me",
+        image: "./me.png",
+        bullets: [
+          "EE/HCI -> product designer.",
+          "Build LLM workflows for enterprise tasks at CRM.",
+          "Run a brand and make interactive things."
+        ]
+      }
+    };
+
+    function openViewer(src, altText) {
+      viewerImage.src = src;
+      viewerImage.alt = altText || "expanded image";
+      viewer.classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeViewer() {
+      viewer.classList.remove("open");
+      viewerImage.src = "";
+      document.body.style.overflow = "";
+    }
+
+    function openProductModal(productId) {
+      const product = productStories[productId];
+      if (!product) return;
+
+      productModalTitle.textContent = product.title;
+      productModalImage.src = product.image;
+      productModalImage.alt = `${product.title} product`;
+      productModalList.innerHTML = "";
+      product.bullets.forEach((bullet) => {
+        const item = document.createElement("li");
+        item.textContent = bullet;
+        productModalList.appendChild(item);
+      });
+
+      productModal.classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeProductModal() {
+      productModal.classList.remove("open");
+      document.body.style.overflow = "";
+    }
+
+    zoomables.forEach((item) => {
+      item.addEventListener("click", () => {
+        openViewer(item.src, item.alt);
+      });
+    });
+
+    productCards.forEach((card) => {
+      card.addEventListener("click", () => {
+        openProductModal(card.dataset.product);
+      });
+    });
+
+    viewer.addEventListener("click", closeViewer);
+    productModal.addEventListener("click", (event) => {
+      if (event.target === productModal) closeProductModal();
+    });
+    productClose.addEventListener("click", closeProductModal);
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && viewer.classList.contains("open")) {
+        closeViewer();
+      }
+      if (event.key === "Escape" && productModal.classList.contains("open")) {
+        closeProductModal();
+      }
+    });
+
+    const focusSections = Array.from(document.querySelectorAll(".presentation > .hero, .presentation > section"));
+    let focusTicking = false;
+
+    function updateSectionFocus() {
+      if (!focusSections.length) return;
+
+      const viewportCenter = window.innerHeight * 0.5;
+      let closestSection = focusSections[0];
+      let closestDistance = Number.POSITIVE_INFINITY;
+
+      focusSections.forEach((section) => {
+        const rect = section.getBoundingClientRect();
+        const sectionCenter = rect.top + rect.height / 2;
+        const distance = Math.abs(sectionCenter - viewportCenter);
+        if (distance < closestDistance) {
+          closestDistance = distance;
+          closestSection = section;
+        }
+      });
+
+      focusSections.forEach((section) => {
+        const isActive = section === closestSection;
+        section.classList.toggle("is-active", isActive);
+        section.classList.toggle("is-receded", !isActive);
+      });
+    }
+
+    function requestFocusUpdate() {
+      if (focusTicking) return;
+      focusTicking = true;
+      window.requestAnimationFrame(() => {
+        updateSectionFocus();
+        focusTicking = false;
+      });
+    }
+
+    window.addEventListener("scroll", requestFocusUpdate, { passive: true });
+    window.addEventListener("resize", requestFocusUpdate);
+    window.addEventListener("load", updateSectionFocus);
+    updateSectionFocus();
+  </script>
+</body>
+</html>
